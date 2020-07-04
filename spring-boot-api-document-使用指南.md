@@ -1,6 +1,4 @@
-@[TOC](spring-boot-api-document 使用指南)
-
-# spring-boot-api-document 简介
+# spring-boot-api-document
 
 spring-boot-api-document 是一个基本Springboot 开发的一个接口文档工具，清晰的向前端开发员展示数据结构和数据标准，并具有后端数据校验功能。
 
@@ -212,13 +210,13 @@ public enum ApiCheckError {
 }
 ```
 ## 7.使用
-```java
-	7.1 启动项目
-		直接启动项目
-	7.2 打开接口文档
-		浏览器： http://localhost:项目端口号/配置的前缀（不配置，可忽略）/ddm4j/document.html
-	7.3 校验测试
-		使用接口测试工具进行测试：推荐 postman
+```
+7.1 启动项目
+	直接启动项目
+7.2 打开接口文档
+	浏览器： http://localhost:项目端口号/配置的前缀（不配置，可忽略）/ddm4j/document.html
+7.3 校验测试
+	使用接口测试工具进行测试：推荐 postman
 ```
 # 接口文档页面说明
 ![在这里插入图片描述](https://img-blog.csdnimg.cn/20200703214057980.png?x-oss-process=image/watermark,type_ZmFuZ3poZW5naGVpdGk,shadow_10,text_aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L3FxXzM3NjkyOTg5,size_16,color_FFFFFF,t_70)
@@ -226,17 +224,17 @@ public enum ApiCheckError {
 
 **页面说明：**
 ```javascript
-	1. 项目名称：来自配置文件， api-document.document.name
-	2. 项目版本和描述：来自配置文件，api-document.document.version 和 api-document.document.describe
-	3. 接口搜索框：可直接搜索路径或名称
-	4. 接口列表：父为 controller, 展开为 具体接口列表。
-	5. Controller 描述：来自 Controller 上的 @ApiController 注解。
-	6. 接口详情：包括访问路径，接口描述，描述来自 接口上的 @ApiMethod 注解。
-	7. 接口需要的请求头数据：来自配置文件配置的统一请求头和接口上的参数（添加了 @RequestHeader 注解的参数）。
-	8. 数据类型：form-data 表单上传，json 代表要用 json 上传（添加了 @RequestBody 注解）。
-	9. 请求参数详情：最多嵌套4层，超出不显示，数据来自bean 里面的 @ApiField 和 接口上的 @ApiParams(@ApiParam(....)) 注解。
-	10.返回数据结构类型：Array,Object,Array<Object>
-	11.返回数据详情： 最多嵌套4层，超出不显示，数据来自bean 里面的 @ApiField 和 接口上的 @ApiResponses(@ApiResponse(....)) 注解。
+1. 项目名称：来自配置文件， api-document.document.name
+2. 项目版本和描述：来自配置文件，api-document.document.version 和 api-document.document.describe
+3. 接口搜索框：可直接搜索路径或名称
+4. 接口列表：父为 controller, 展开为 具体接口列表。
+5. Controller 描述：来自 Controller 上的 @ApiController 注解。
+6. 接口详情：包括访问路径，接口描述，描述来自 接口上的 @ApiMethod 注解。
+7. 接口需要的请求头数据：来自配置文件配置的统一请求头和接口上的参数（添加了 @RequestHeader 注解的参数）。
+8. 数据类型：form-data 表单上传，json 代表要用 json 上传（添加了 @RequestBody 注解）。
+9. 请求参数详情：最多嵌套4层，超出不显示，数据来自bean 里面的 @ApiField 和 接口上的 @ApiParams(@ApiParam(....)) 注解。
+10.返回数据结构类型：Array,Object,Array<Object>
+11.返回数据详情： 最多嵌套4层，超出不显示，数据来自bean 里面的 @ApiField 和 接口上的 @ApiResponses(@ApiResponse(....)) 注解。
 ```
 # 注解列表与使用说明
 ```javascript
@@ -355,18 +353,23 @@ public enum ApiCheckError {
 ## 接口上添加 @RequestHeader 注解
 ```java
 @ApiParams({ @ApiParam(field = "token", required = true, regexp = "[ABC]{3}", describe = "token1"),
-			@ApiParam(field = "myToken", required = true, regexp = "[123]{3}", describe = "token2") })
+	@ApiParam(field = "myToken", required = true, regexp = "[123]{3}", describe = "token2") })
 public ResultBase test2(@RequestHeader String token, @RequestHeader("myToken") String token2) {}
 ```
-@ReuestHeader 说明：不设置值，则使用的参数名。
-> 注：这里添加的可以通过添加 @ApiParam 进行校验，如果设置@ReuestHeader 设置了值，则必须使用 设置了的值。
-> 2.2.2 及以下版本中，不支持在 @ReuestHeader 设置值，否则无法校验，以在 2.2.3 版本中修复。
+@ReuestHeader 说明：不设置值，则使用的参数名,用于获取请求头上值。
+```
+  注：这里添加的可以通过添加 @ApiParam 进行校验，如果设置@ReuestHeader 设置了值，则必须使用 设置了的值。
+      在2.2.2 及以下版本中，不支持在 @ReuestHeader 设置值，否则无法校验，以在 2.2.3 版本中修复。
+```
 ## 冲突说明
-> 冲突时，采用接口上的请求头。
-> 隐藏忽略时，只能忽略配置上的配置的请求头。
+```
+ 冲突时，采用接口上的请求头。
+ 隐藏忽略时，只能忽略配置上的配置的请求头。
+```
 # 版本历史
-> 2.2.3 ：修复了接口上请求头参数，@RequestHeader 注解不能设置别名异常。
-> 2.2.2 ：修复静态类型字段，文档显示异常，关闭 全部校验功能后校验异常BUG，以及已知BUG
-> 2.2.1 ：发布新版本，增加可直接配置请求头，全部是否校验等功能，不兼容 1.X 版本。
-> 1.x.x ：测试版本，问题众多，功能较少。
-
+```
+ 2.2.3 ：修复了接口上请求头参数，@RequestHeader 注解不能设置别名异常。
+ 2.2.2 ：修复静态类型字段，文档显示异常，关闭 全部校验功能后校验异常BUG，以及已知BUG
+ 2.2.1 ：发布新版本，增加可直接配置请求头，全部是否校验等功能，不兼容 1.X 版本。
+ 1.x.x ：测试版本，问题众多，功能较少。
+```
