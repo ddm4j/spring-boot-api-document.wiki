@@ -366,7 +366,7 @@ public ResultBase test2(@RequestHeader String token, @RequestHeader("myToken") S
  冲突时，采用接口上的请求头。
  隐藏忽略时，只能忽略配置上的配置的请求头。
 ```
-# 自带正则校验规则
+# 自带正则校验
 ```
  注：使用时 ${正则名称} ，配置相同名称的正则时，可覆盖。
  电子邮件
