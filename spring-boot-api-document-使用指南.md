@@ -12,8 +12,8 @@ spring-boot-api-document 是一个基本Springboot 开发的一个接口文档�
  2. 后端数据校验
 
 ## 环境需求
- 1. **springboot** : 2.x；
- 2. **jdk**:1.8；
+ 1. **springboot** : 2.x
+ 2. **jdk**:1.8
 
 ## 相关依赖
 ```xml
