@@ -234,9 +234,9 @@ public enum ApiCheckError {
 6. 接口详情：包括访问路径，接口描述，描述来自 接口上的 @ApiMethod 注解。
 7. 接口需要的请求头数据：来自配置文件配置的统一请求头和接口上的参数（添加了 @RequestHeader 注解的参数）。
 8. 数据类型：form-data 表单上传，json 代表要用 json 上传（添加了 @RequestBody 注解）。
-9. 请求参数详情：最多嵌套4层，超出不显示，数据来自bean 里面的 @ApiField 和 接口上的 @ApiParams(@ApiParam(....)) 注解。
+9. 请求参数详情：最多嵌套4层，超出不显示，数据来自bean 里面的 @ApiField 和 接口上的 @ApiParam(....) 注解，优先 @ApiParam。
 10.返回数据结构类型：Array,Object,Array<Object>
-11.返回数据详情： 最多嵌套4层，超出不显示，数据来自bean 里面的 @ApiField 和 接口上的 @ApiResponses(@ApiResponse(....)) 注解。
+11.返回数据详情： 最多嵌套4层，超出不显示，数据来自bean 里面的 @ApiField 和 接口上的 @ApiResponse 注解,优先 @ApiResopnse。
 ```
 # 注解列表与使用说明
 ```javascript
