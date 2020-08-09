@@ -1,6 +1,6 @@
 # spring-boot-api-document
 
-spring-boot-api-document 是一个基本Springboot 开发的一个接口文档工具，清晰的向前端开发员展示数据结构和数据标准，并具有后端数据校验功能。
+spring-boot-api-document 是一个基本Springboot 开发的一个接口文档管理工具，清晰的向前端开发人员展示数据结构和数据标准，并具有后端数据校验功能。
 
 # 技术要求
 ## 应用场景
