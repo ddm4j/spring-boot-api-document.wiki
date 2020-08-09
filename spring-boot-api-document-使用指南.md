@@ -286,6 +286,7 @@ public enum ApiCheckError {
 ```
 # bean 支持说明
 ```java
+注： MyBean 指的是自已定义的 bean。
 1. 集合支持
 	List<String>
 	List<MyBean>
