@@ -7,6 +7,10 @@ spring-boot-api-document 是一个基本Springboot 开发的一个接口文档�
 1. **Springboot 项目，前后端分离项目**
 2. **SpringCloud 项目，前后端分离项目**
 
+# 核心功能
+ 1. Api 接口文档管理
+ 2. 后端数据校验
+
 ## 环境需求
  1. **springboot** : 2.x；
  2. **jdk**:1.8；
@@ -33,7 +37,7 @@ spring-boot-api-document 是一个基本Springboot 开发的一个接口文档�
 <dependency>
 	<groupId>com.github.ddm4j</groupId>
 	<artifactId>spring-boot-api-document</artifactId>
-	<version>2.2.3</version>
+	<version>2.2.8</version>
 </dependency>
 ```
 ## 2. 配置 api-document 配置，及配置详细
@@ -130,15 +134,13 @@ public class TestController {
 	// 接口描述
 	@ApiMethod(value = "文件上传测试接口", author = "DDM", describe = "文件测试", version = "V1.0")
 	// 上传参数校验及描述：会覆盖 bean 里面的 ApiField 注解
-	@ApiParams({ @ApiParam(field = "file", required = true, describe = "文件1"),
-			@ApiParam(field = "file2", required = true, describe = "文件2"), })
+	@ApiParam(field = "file", required = true, describe = "文件1")
+	@ApiParam(field = "file2", required = true, describe = "文件2")
 	// 取请求头 token ,不在文档上显示
 	@ApiHeaderCancel("test_header")
 	// 返回值描述, 可选
-	@ApiResponses({
-		@ApiResponseParam(field="code",describe="状态码: 1000 代表成功",required=true),
-		@ApiResponseParam(field="message",describe="错误消息",required=true)
-	})
+	@ApiResponseParam(field="code",describe="状态码: 1000 代表成功",required=true)
+        @ApiResponseParam(field="message",describe="错误消息",required=true)
 	public ResultBase testFile(@ApiMark List<TestParam2> param, @ApiMark MultipartFile file2) {
 		System.out.println("通过");
 		return ResultUtil.getBase();
@@ -239,48 +241,44 @@ public enum ApiCheckError {
 # 注解列表与使用说明
 ```javascript
 1. Controller 类上注解
-	1.1. @ApiController ： Controller 描述
-		value: 名称
+	1.1. @ApiController ：Controller 描述
+		value/name: 名称
 		author: 作者
 		describe: 描述
 		version: 版本
-	1.2. @ApiHeaderCancel : 该 Controller 下的接口，都不显示配置文件上的 请求头配置。
+	1.2. @ApiHeaderCancel ：该 Controller 下的接口，都不显示配置文件上的 请求头配置。
 		value:  String 数组，为空代表隐藏所有，放对就的 请求头 key，则只隐藏对应的 请求头。
 2. bean 里面字段的注解：
-	2.1 @ApiField: 描述该字段
-		value: 描述
+	2.1 @ApiField ：描述该字段
+		value/name: 描述
 		hide: 是否隐藏该字段，不展示，可选，默认 false;
 3. 接口上注解
 	3.1 @ApiMethod ：接口描述，可选
-		value ：接口名称
+		value/name ：接口名称
 		describe ：接口描述
 		author ： 作者
 		version ：接口版本
-	3.2 @ApiParams 和 @ApiParam ：传参描述和校验规则，需要校验时，必须。
-		@ApiParams 是 @ApiParam 的批量容器，@ApiParam 不能单独使用，示： @ApiParams({@ApiParam(....),@ApiParam(...) ...})
-		@ApiParam:
-			field ：字段名，必须，多层嵌套时，用 . 分割
-			required ：是否必须上传，可选，默认为 false。
-			regexp ：正则校验，可选，为空时，不进行正则校验，可以直接写正则表达式，使用 配置文件配置的表达式或自带的，使用 ${key}。
-			min ：最低限制，可选，Number 数据类型时，校验值，String 类型时，校验长度。
-			max ：最大限制，可选，Number 数据类型时，校验值，String 类型时，校验长度。
-			describe ：字段描述，可选，与 @ApiField 冲突时，文档显示，@ApiParam 的描述。
-			message ：错误消息选择，可选，默认 default，使用配置文件上配置的错误消息，可直接输入 key 或 ${key}。
-			注：非基本数据类型，不支持 min,max,regexp 校验，只支持 required 校验，date 类型支持 regexp 校验。
+	3.2 @ApiParam ：传参描述和校验规则，需要校验时，必须。
+		field ：字段名，必须，多层嵌套时，用 . 分割
+		required ：是否必须上传，可选，默认为 false。
+		regexp ：正则校验，可选，为空时，不进行正则校验，可以直接写正则表达式，使用 配置文件配置的表达式或自带的，使用 ${key}。
+		min ：最低限制，可选，Number 数据类型时，校验值，String 类型时，校验长度。
+		max ：最大限制，可选，Number 数据类型时，校验值，String 类型时，校验长度。
+		describe ：字段描述，可选，与 @ApiField 冲突时，文档显示，@ApiParam 的描述。
+		message ：错误消息选择，可选，默认 default，使用配置文件上配置的错误消息，可直接输入 key 或 ${key}。
+		注：非基本数据类型，不支持 min,max,regexp 校验，只支持 required 校验，date 类型支持 regexp 校验。
 	3.3 @ApiParamIgnore ：批量隐藏传参，不显示到文档，可选
 		value:  String 数组，设置需要隐藏参数，多层嵌套，使用英文 . 连接。
 		3.3.1 不设置值：隐藏所有参数，只保留被 @ApiParam 标识的参数。
 		3.3.2 设置值：只隐藏被设置的参数。
-	3.4 @ApiResponses 和 @ApiResonse ： 返回值描述，可选
-		@ApiResponses 是 @ApiResponse 的批量容器，@ApiResponseParam 不能单独使用。
-		@ApiResponse:
-			field : 字段名，必须。
-			required ：是否是必须返回，默认 false
-			describe ：描述，可选
+	3.4 @ApiResponse ：返回值描述，可选
+		field : 字段名，必须。
+		required ：是否是必须返回，默认 false
+		describe ：描述，可选
 	3.5 @ApiResonseIgnore ：批量隐藏返回值，不显示到文档，可选
 		value:  String 数组，设置需要隐藏返回值字段。
 4. 通用注解
-	4.1 ApiIgnore ：忽略
+	4.1 ApiIgnore ：忽略扫描配置，可选
 		4.1.1 放在Controller上，忽略该Controller，不显示到文档上，但校验正常。
 		4.1.2 放在接口上，忽略该接口，不显示到文档上，但校验正常。
 		4.1.3 放在接口的参数上，忽略该参数，不显示到文档上，且不进行校验。
@@ -335,6 +333,22 @@ public enum ApiCheckError {
 		${dateTime_Hm} ：日期+时分，格式： yyyy-MM-dd HH:mm
 	> 采用自定义正则时，会采用配置文件格式：api-document.check.date-format
 		默认为，日期时间格式： yyyy-MM-dd HH:mm:ss
+5. Enum 支持说明
+       在 enum 中添加属性字段，则必须添加对就的 getter 方法，否则无法扫描,增加的属性字段，会显示到 示例说明吧。
+       示：
+          pbulic enum TestEnum{
+             SUCCESS(1000,"操作成功"),FINAL(1001,"操作失败"),ERROR(1002,"系统异常");
+             private int value;// 值
+             private String desc;// 描述
+             // 构造方法
+             private TestEnum(int value,String desc){
+                this.value = value;
+                this.desc = desc;
+             }
+             // getter 方法，必须，否不能扫描。
+             public int getValue(){return value;}
+             public String getDesc(){return desc;}
+          }
 ```
 # 请求头设置与说明
 ## 配置文件上设置
@@ -352,8 +366,8 @@ public enum ApiCheckError {
 > 注：此处配置的，不支持校验，可以自己使用 拦截器，过虑器等方式实现
 ## 接口上添加 @RequestHeader 注解
 ```java
-@ApiParams({ @ApiParam(field = "token", required = true, regexp = "[ABC]{3}", describe = "token1"),
-	@ApiParam(field = "myToken", required = true, regexp = "[123]{3}", describe = "token2") })
+@ApiParam(field = "token", required = true, regexp = "[ABC]{3}", describe = "token1")
+@ApiParam(field = "myToken", required = true, regexp = "[123]{3}", describe = "token2")
 public ResultBase test2(@RequestHeader String token, @RequestHeader("myToken") String token2) {}
 ```
 @ReuestHeader 说明：不设置值，则使用的参数名,用于获取请求头上值。
