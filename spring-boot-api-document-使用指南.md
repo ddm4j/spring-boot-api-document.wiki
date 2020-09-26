@@ -37,7 +37,7 @@ spring-boot-api-document 是一个基本Springboot 开发的一个接口文档�
 <dependency>
 	<groupId>com.github.ddm4j</groupId>
 	<artifactId>spring-boot-api-document</artifactId>
-	<version>2.2.8</version>
+	<version>2.3.1</version>
 </dependency>
 ```
 ## 2. 配置 api-document 配置，及配置详细
@@ -252,6 +252,9 @@ public enum ApiCheckError {
 	2.1 @ApiField ：描述该字段
 		value/name: 描述
 		hide: 是否隐藏该字段，不展示，可选，默认 false;
+        2.2 @ApiEnum : 用于描述Enum类型字段
+                show: 用于显示到文档上的实际字段名
+                describe：用于显示文档上的示例说明的实际字段名
 3. 接口上注解
 	3.1 @ApiMethod ：接口描述，可选
 		value/name ：接口名称
@@ -268,7 +271,7 @@ public enum ApiCheckError {
 		message ：错误消息选择，可选，默认 default，使用配置文件上配置的错误消息，可直接输入 key 或 ${key}。
 		注：非基本数据类型，不支持 min,max,regexp 校验，只支持 required 校验，date 类型支持 regexp 校验。
 	3.3 @ApiParamIgnore ：批量隐藏传参，不显示到文档，可选
-		value:  String 数组，设置需要隐藏参数，多层嵌套，使用英文 . 连接。
+		value:  String 数组，设置需要隐藏参数，多层嵌套，使用英文 . 连接，支持 * 号进行匹配，只能用于前面或后面，如：a*.*B 
 		3.3.1 不设置值：隐藏所有参数，只保留被 @ApiParam 标识的参数。
 		3.3.2 设置值：只隐藏被设置的参数。
 	3.4 @ApiResponse ：返回值描述，可选
@@ -276,7 +279,11 @@ public enum ApiCheckError {
 		required ：是否是必须返回，默认 false
 		describe ：描述，可选
 	3.5 @ApiResonseIgnore ：批量隐藏返回值，不显示到文档，可选
-		value:  String 数组，设置需要隐藏返回值字段。
+		value:  String 数组，设置需要隐藏返回值字段，支持 * 号进行匹配，只能用于前面或后面，如：a*.*B 
+        3.6 @ApiResonseCode : 控制接口返回的状态码。
+                field：状态码的字段
+                codes: 用于标识状态码，使用 hide 去控制，是隐藏这些，还是只显示这些。
+                hide: 控制 codes 标识的这些，是隐藏还是只显示这些。
 4. 通用注解
 	4.1 ApiIgnore ：忽略扫描配置，可选
 		4.1.1 放在Controller上，忽略该Controller，不显示到文档上，但校验正常。
@@ -335,7 +342,7 @@ public enum ApiCheckError {
 	> 采用自定义正则时，会采用配置文件格式：api-document.check.date-format
 		默认为，日期时间格式： yyyy-MM-dd HH:mm:ss
 5. Enum 支持说明
-       在 enum 中添加属性字段，则必须添加对就的 getter 方法，否则无法扫描,增加的属性字段，会显示到 示例说明吧。
+       在 enum 中添加属性字段，则必须添加对就的 getter 方法，否则无法扫描,增加的属性字段，会显示到 示例说明吧，可使用 ApiEnum 来精确控制显示对应的数据。
        示：
           pbulic enum TestEnum{
              SUCCESS(1000,"操作成功"),FINAL(1001,"操作失败"),ERROR(1002,"系统异常");
