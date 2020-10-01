@@ -37,7 +37,7 @@ spring-boot-api-document 是一个基本Springboot 开发的一个接口文档�
 <dependency>
 	<groupId>com.github.ddm4j</groupId>
 	<artifactId>spring-boot-api-document</artifactId>
-	<version>2.3.1</version>
+	<version>2.4.0</version>
 </dependency>
 ```
 ## 2. 配置 api-document 配置，及配置详细
