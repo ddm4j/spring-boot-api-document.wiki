@@ -68,6 +68,14 @@ api-document:
 			token2: # 添加第二个，多个时，可一直往下添加
 				describe: 测试
 				type: string
+         # 配置@ApiResponseCode 注解通用配置
+         response-code:
+                 # 默认字段
+                 field: code
+                 # 状态码列表，支持 * 号进行匹配，只能用于前面或后面，如：a*.*B 
+                 codes:
+                     - SUCCESS
+                     - ERROR
 	# 数据校验配置
 	check:
 		enable: true  # 开启数据校验
@@ -281,8 +289,9 @@ public enum ApiCheckError {
 	3.5 @ApiResonseIgnore ：批量隐藏返回值，不显示到文档，可选
 		value:  String 数组，设置需要隐藏返回值字段，支持 * 号进行匹配，只能用于前面或后面，如：a*.*B 
         3.6 @ApiResonseCode : 控制接口返回的状态码。
-                field：状态码的字段
-                codes: 用于标识状态码，使用 hide 去控制，是隐藏这些，还是只显示这些。
+                field：状态码的字段，为空时，使用配置文件中的默认字段
+                codes: 用于标识状态码，会加入配置中文件中的 codes，为空时，则只有配置文件中的 codes，支持 * 号进行匹配，只能用于前面或后面，如：a*.*B 
+                cancel：用于排除配置文件中配置的 codes,支持 * 号进行匹配，只能用于前面或后面，如：a*.*B 
                 hide: 控制 codes 标识的这些，是隐藏还是只显示这些。
 4. 通用注解
 	4.1 ApiIgnore ：忽略扫描配置，可选
