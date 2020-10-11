@@ -37,7 +37,7 @@ spring-boot-api-document 是一个基本Springboot 开发的一个接口文档�
 <dependency>
 	<groupId>com.github.ddm4j</groupId>
 	<artifactId>spring-boot-api-document</artifactId>
-	<version>2.4.0</version>
+	<version>2.4.1</version>
 </dependency>
 ```
 ## 2. 配置 api-document 配置，及配置详细
@@ -288,9 +288,9 @@ public enum ApiCheckError {
 		describe ：描述，可选
 	3.5 @ApiResonseIgnore ：批量隐藏返回值，不显示到文档，可选
 		value:  String 数组，设置需要隐藏返回值字段，支持 * 号进行匹配，只能用于前面或后面，如：a*.*B 
-        3.6 @ApiResonseCode : 控制接口返回的状态码。
+        3.6 @ApiResonseCode : 控制接口返回的状态码,也支持放在 Controller 上。
                 field：状态码的字段，为空时，使用配置文件中的默认字段
-                codes: 用于标识状态码，会加入配置中文件中的 codes，为空时，则只有配置文件中的 codes，支持 * 号进行匹配，只能用于前面或后面，如：a*.*B 
+                codes: 用于标识状态码，会加入配置中文件中的 codes，为空时，则只有配置文件中的 codes，支持 * 号进行匹配，只能用于前面或后面，如：a*.*B;示例说明使用英文:隔开，如：SUCCESS:操作成功
                 cancel：用于排除配置文件中配置的 codes,支持 * 号进行匹配，只能用于前面或后面，如：a*.*B 
                 hide: 控制 codes 标识的这些，是隐藏还是只显示这些。
 4. 通用注解
