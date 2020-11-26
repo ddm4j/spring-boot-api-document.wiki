@@ -68,7 +68,7 @@ api-document:
 			token2: # 添加第二个，多个时，可一直往下添加
 				describe: 测试
 				type: string
-         # 配置@ApiResponseCode 注解通用配置
+	# 配置@ApiResponseCode 注解通用配置
 	response-code:
 		# 默认字段
 		field: code
