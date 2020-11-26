@@ -37,7 +37,7 @@ spring-boot-api-document 是一个基本Springboot 开发的一个接口文档�
 <dependency>
 	<groupId>com.github.ddm4j</groupId>
 	<artifactId>spring-boot-api-document</artifactId>
-	<version>2.4.1</version>
+	<version>2.4.4</version>
 </dependency>
 ```
 ## 2. 配置 api-document 配置，及配置详细
@@ -69,13 +69,13 @@ api-document:
 				describe: 测试
 				type: string
          # 配置@ApiResponseCode 注解通用配置
-         response-code:
-                 # 默认字段
-                 field: code
-                 # 状态码列表，支持 * 号进行匹配，只能用于前面或后面，如：a*.*B 
-                 codes:
-                     - SUCCESS
-                     - ERROR
+	response-code:
+		# 默认字段
+		field: code
+		# 状态码列表，支持 * 号进行匹配，只能用于前面或后面，如：a*.*B 
+		codes:
+			- SUCCESS
+			- ERROR
 	# 数据校验配置
 	check:
 		enable: true  # 开启数据校验
@@ -142,7 +142,7 @@ public class TestController {
 	// 接口描述
 	@ApiMethod(value = "文件上传测试接口", author = "DDM", describe = "文件测试", version = "V1.0")
 	// 上传参数校验及描述：会覆盖 bean 里面的 ApiField 注解
-	@ApiParam(field = "file", required = true, describe = "文件1")
+	@ApiParam(field = "fileName", required = true, describe = "文件名")
 	@ApiParam(field = "file2", required = true, describe = "文件2")
 	// 取请求头 token ,不在文档上显示
 	@ApiHeaderCancel("test_header")
@@ -201,8 +201,9 @@ public class CustomExceptionHandler {
 	}
 }
 ```
-### 校验异常详情 bean 说明
+
 ```java
+//  校验异常详情 bean 说明
 // 	ApiCheckInfo 详细说明 ==========================
 public class ApiCheckInfo {
 	private String message; // 错误消息，来配置错误信息或自带错误消息
@@ -256,6 +257,11 @@ public enum ApiCheckError {
 		version: 版本
 	1.2. @ApiHeaderCancel ：该 Controller 下的接口，都不显示配置文件上的 请求头配置。
 		value:  String 数组，为空代表隐藏所有，放对就的 请求头 key，则只隐藏对应的 请求头。
+        1.3. @ApiResonseCode : 控制整个Controller 下的所有接口返回的状态码,也支持放在接口上。
+                field：状态码的字段，为空时，使用配置文件中的默认字段
+                codes: 用于标识状态码，会加入配置中文件中的 codes，为空时，则只有配置文件中的 codes，支持 * 号进行匹配，只能用于前面或后面，如：a*或*B;示例说明使用英文:隔开，如：SUCCESS:操作成功
+                cancel：用于排除配置文件中配置的 codes,支持 * 号进行匹配，只能用于前面或后面，如：a*或*B 
+                hide: 控制 codes 标识的这些，是隐藏还是只显示这些。
 2. bean 里面字段的注解：
 	2.1 @ApiField ：描述该字段
 		value/name: 描述
@@ -272,7 +278,7 @@ public enum ApiCheckError {
 	3.2 @ApiParam ：传参描述和校验规则，需要校验时，必须。
 		field ：字段名，必须，多层嵌套时，用 . 分割
 		required ：是否必须上传，可选，默认为 false。
-		regexp ：正则校验，可选，为空时，不进行正则校验，可以直接写正则表达式，使用 配置文件配置的表达式或自带的，使用 ${key}。
+		regexp ：正则校验，可选，为空时，不进行正则校验，可以直接写正则表达式，使用配置文件中配置的表达式或自带的，使用 ${key}。
 		min ：最低限制，可选，Number 数据类型时，校验值，String 类型时，校验长度。
 		max ：最大限制，可选，Number 数据类型时，校验值，String 类型时，校验长度。
 		describe ：字段描述，可选，与 @ApiField 冲突时，文档显示，@ApiParam 的描述。
@@ -290,8 +296,8 @@ public enum ApiCheckError {
 		value:  String 数组，设置需要隐藏返回值字段，支持 * 号进行匹配，只能用于前面或后面，如：a*.*B 
         3.6 @ApiResonseCode : 控制接口返回的状态码,也支持放在 Controller 上。
                 field：状态码的字段，为空时，使用配置文件中的默认字段
-                codes: 用于标识状态码，会加入配置中文件中的 codes，为空时，则只有配置文件中的 codes，支持 * 号进行匹配，只能用于前面或后面，如：a*.*B;示例说明使用英文:隔开，如：SUCCESS:操作成功
-                cancel：用于排除配置文件中配置的 codes,支持 * 号进行匹配，只能用于前面或后面，如：a*.*B 
+                codes: 用于标识状态码，会加入配置中文件中的 codes，为空时，则只有配置文件中的 codes，支持 * 号进行匹配，只能用于前面或后面，如：a*或*B;示例说明使用英文:隔开，如：SUCCESS:操作成功
+                cancel：用于排除配置文件中配置的 codes,支持 * 号进行匹配，只能用于前面或后面，如：a*或*B 
                 hide: 控制 codes 标识的这些，是隐藏还是只显示这些。
 4. 通用注解
 	4.1 ApiIgnore ：忽略扫描配置，可选
@@ -351,7 +357,7 @@ public enum ApiCheckError {
 	> 采用自定义正则时，会采用配置文件格式：api-document.check.date-format
 		默认为，日期时间格式： yyyy-MM-dd HH:mm:ss
 5. Enum 支持说明
-       在 enum 中添加属性字段，则必须添加对就的 getter 方法，否则无法扫描,增加的属性字段，会显示到 示例说明吧，可使用 ApiEnum 来精确控制显示对应的数据。
+       在 enum 中添加属性字段，则必须添加对就的 getter 方法，否则无法扫描,增加的属性字段，会显示到 示例说明吧，可使用 @ApiEnum 来精确控制显示对应的数据。
        示：
           pbulic enum TestEnum{
              SUCCESS(1000,"操作成功"),FINAL(1001,"操作失败"),ERROR(1002,"系统异常");
