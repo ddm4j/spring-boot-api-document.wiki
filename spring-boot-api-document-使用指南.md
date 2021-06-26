@@ -6,6 +6,7 @@ spring-boot-api-document 是一个基本Springboot 开发的一个接口文档�
 ## 应用场景
 1. **Springboot 项目，前后端分离项目**
 2. **SpringCloud 项目，前后端分离项目**
+3. **SpringCloudAlibaba 项目，前后端分离项目**
 
 # 核心功能
  1. Api 接口文档管理
@@ -37,7 +38,7 @@ spring-boot-api-document 是一个基本Springboot 开发的一个接口文档�
 <dependency>
 	<groupId>com.github.ddm4j</groupId>
 	<artifactId>spring-boot-api-document</artifactId>
-	<version>2.4.4</version>
+	<version>2.5.1</version>
 </dependency>
 ```
 ## 2. 配置 api-document 配置，及配置详细
