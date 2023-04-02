@@ -38,7 +38,7 @@ spring-boot-api-document 是一个基本Springboot 开发的一个接口文档�
 <dependency>
 	<groupId>com.github.ddm4j</groupId>
 	<artifactId>spring-boot-api-document</artifactId>
-	<version>2.5.1</version>
+	<version>2.7.0</version>
 </dependency>
 ```
 ## 2. 配置 api-document 配置，及配置详细
@@ -143,8 +143,8 @@ public class TestController {
 	// 接口描述
 	@ApiMethod(value = "文件上传测试接口", author = "DDM", describe = "文件测试", version = "V1.0")
 	// 上传参数校验及描述：会覆盖 bean 里面的 ApiField 注解
-	@ApiParam(field = "fileName", required = true, describe = "文件名")
-	@ApiParam(field = "file2", required = true, describe = "文件2")
+	@ApiParam(field = "fileName", required = true, name= "文件名")
+	@ApiParam(field = "file2", required = true, name= "文件2")
 	// 取请求头 token ,不在文档上显示
 	@ApiHeaderCancel("test_header")
 	// 返回值描述, 可选
@@ -181,25 +181,47 @@ public class TestParam3 {
 	private String name;
 }
 ```
-## 6. 配置校验处理： 使用全局统一异常处理。
+## 6. 配置校验处理： 实现 ApiParamCheckFailHandler
 ```java
-@ControllerAdvice
-public class CustomExceptionHandler {
-	@ResponseBody
-	@ExceptionHandler(ApiCheckException.class)
-	public ResultBase defultExcepitonHandler(HttpServletRequest request, Exception e) {
-		// 异常类型转换为校验不通过异常
-		ApiCheckException pe = (ApiCheckException) e;
-		// 获取详细信息
-		List<ApiCheckInfo> infos = pe.getApiCheckInfos();
-		// JSON 输出
-		JSONObject json = new JSONObject();
-		for (ApiCheckInfo info : infos) {
-			json.put(info.getField(), info.getMessage());
-		}
-		// 组装输出
-		return ResultUtil.getBase(StatusCode.PARAM_ERROR, json);
-	}
+@Component
+@Configuration
+public class ApiParamCheckFallHandler implements ApiParamCheckFailHandler {
+
+    /**
+     * 处理接口校验失败方法
+     * @param infoList 异常信息
+     * @return null 表示忽略，继续向下执行，反之为拦截，不执行
+     */
+    public Object checkApiParamFail(List<ApiCheckInfo> infoList) {
+        ResultBase base = new ResultBase();
+        ResultCode code;
+        switch (infoList.get(0).getError()) {
+            case EMPTY:
+                code = ResultCode.PARAM_NULL;
+                break;
+            case REGEXP:
+                code = ResultCode.PARAM_ERROR;
+                break;
+            case MIN:
+                code = ResultCode.PARAM_ERROR;
+                break;
+            case MAX:
+                code = ResultCode.PARAM_ERROR;
+                break;
+            default:
+                code = ResultCode.PARAM_ERROR;
+                break;
+        }
+        base.setCode(code);
+        String name = infoList.get(0).getName();
+        if (StringUtil.isEmpty(name)) {
+            name = "参数[" + infoList.get(0).getField() + "]";
+        }
+
+        base.setMessage("参数校验制作通过 handler 处理："+ name + infoList.get(0).getMessage());
+
+        return base;
+    }
 }
 ```
 
@@ -209,8 +231,9 @@ public class CustomExceptionHandler {
 public class ApiCheckInfo {
 	private String message; // 错误消息，来配置错误信息或自带错误消息
 	private String field;// 校验不通过的字段
-	private String describe;// 字段描述
+	private String name;// 字段名称
 	private ApiCheckError error;// 错误类型
+        private ApiParam apiParam;// 校验出错的注解，可以直接获取出错的配置
 	// getter setter ...
 }
 // ApiCheckError 枚举 ==========================
@@ -282,7 +305,7 @@ public enum ApiCheckError {
 		regexp ：正则校验，可选，为空时，不进行正则校验，可以直接写正则表达式，使用配置文件中配置的表达式或自带的，使用 ${key}。
 		min ：最低限制，可选，Number 数据类型时，校验值，String 类型时，校验长度。
 		max ：最大限制，可选，Number 数据类型时，校验值，String 类型时，校验长度。
-		describe ：字段描述，可选，与 @ApiField 冲突时，文档显示，@ApiParam 的描述。
+		name：字段名称，可选，与 @ApiField 冲突时，文档显示，@ApiParam 的描述。
 		message ：错误消息选择，可选，默认 default，使用配置文件上配置的错误消息，可直接输入 key 或 ${key}。
 		注：非基本数据类型，不支持 min,max,regexp 校验，只支持 required 校验，date 类型支持 regexp 校验。
 	3.3 @ApiParamIgnore ：批量隐藏传参，不显示到文档，可选
